@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <title>Receptes de color - Euroquímica</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg-main: #f5f3ff;      /* lila pastel */
+      --accent-1: #bfdbfe;     /* blau pastel */
+      --accent-2: #fee2e2;     /* rosa pastel */
+      --accent-3: #dcfce7;     /* verd pastel */
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --card-bg: #ffffff;
+      --border-soft: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top left, var(--accent-1), var(--bg-main));
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 2rem;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding: 0.75rem 1rem;
+      border-radius: 0.9rem;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);
+    }
+
+    header img { height: 48px; flex-shrink: 0; }
+
+    header .title-block { display: flex; flex-direction: column; gap: 0.15rem; }
+
+    header h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.03em; }
+    header span { font-size: 0.9rem; color: #0f172a; }
+
+    .lang-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.2rem;
+    }
+    .lang-label { font-size: 0.8rem; color: #0f172a; font-weight: 600; }
+
+    #lang-select {
+      padding: 0.25rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      font-size: 0.8rem;
+      background: rgba(255,255,255,0.9);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      header { flex-direction: column; align-items: flex-start; }
+      .lang-wrapper { align-items: flex-start; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 0.9rem;
+      padding: 1.1rem 1.2rem;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .card--filters { background: linear-gradient(180deg, #ffffff, #f1f5f9); }
+    .card--result { background: #ffffff; }
+
+    label {
+      display: block;
+      margin-top: 0.65rem;
+      margin-bottom: 0.15rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.15rem;
+    }
+
+    select {
+      width: 100%;
+      padding: 0.45rem 0.55rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border-soft);
+      background-color: #f9fafb;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    select:focus {
+      outline: 2px solid #60a5fa;
+      outline-offset: 1px;
+      border-color: #60a5fa;
+      background-color: #ffffff;
+    }
+
+    .buttons-row {
+      margin-top: 0.9rem;
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+    }
+
+    #search-btn {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.4);
+    }
+
+    #clear-btn {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    #status {
+      margin-top: 0.6rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+
+    .pill {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(248, 250, 252, 0.8);
+      color: #0f172a;
+    }
+
+    .color-preview-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.9rem;
+      padding: 0.75rem;
+      border-radius: 0.9rem;
+      background: linear-gradient(90deg, var(--accent-3), #ffffff);
+    }
+
+    .color-box {
+      width: 90px;
+      height: 90px;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      background: #f9fafb;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+        0 4px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    .color-info-title { font-weight: 600; font-size: 0.95rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.1rem 0.4rem;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 0.25rem;
+    }
+
+    .color-info-detail {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .result-header { margin-bottom: 0.5rem; }
+    .result-header h2 { margin: 0; font-size: 1.1rem; }
+    .result-sub { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--text-muted); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.6rem;
+      font-size: 0.9rem;
+    }
+
+    th, td { padding: 0.35rem 0.25rem; text-align: left; }
+    thead tr { background: #f1f5f9; }
+    tbody tr:nth-child(even) { background: #f9fafb; }
+    th { border-bottom: 1px solid var(--border-soft); font-weight: 600; }
+    td { border-bottom: 1px solid #e5e7eb; }
+
+    .muted { color: var(--text-muted); font-size: 0.85rem; }
+    .qty-cell { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <img src="Euroquimica.png" alt="Euroquímica logo" />
+      <div class="title-block">
+        <h1 data-i18n="headerTitle">Receptes de color</h1>
+        <span data-i18n="headerSubtitle">Consulta interna · Euroquímica Protective &amp; Building Coatings</span>
+      </div>
+    </div>
+    <div class="lang-wrapper">
+      <span class="lang-label" data-i18n="languageLabel">Idioma / Language</span>
+      <select id="lang-select">
+        <option value="ca">Català</option>
+        <option value="es">Castellano</option>
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="card card--filters">
+      <label for="card-select" data-i18n="cardLabel">Carta</label>
+      <div class="hint" data-i18n="cardHint">Tria la carta de color (p. ex. RAL).</div>
+      <select id="card-select">
+        <option value="">— Tria la carta —</option>
+      </select>
+
+      <label for="color-select" data-i18n="colorLabel">Color</label>
+      <div class="hint" data-i18n="colorHint">Només es mostren els colors disponibles per a la carta seleccionada.</div>
+      <select id="color-select">
+        <option value="">— Tria el color —</option>
+      </select>
+
+      <label for="base-select" data-i18n="baseLabel">Base</label>
+      <div class="hint" data-i18n="baseHint">Selecciona la base: es calcula Base (A), Component B (si n’hi ha) i els colorants.</div>
+      <select id="base-select">
+        <option value="">— Tria la base —</option>
+      </select>
+
+      <div class="buttons-row">
+        <button id="search-btn" type="button" data-i18n="searchBtn">Buscar recepta</button>
+</div>
+
+      <p id="status" class="muted"></p>
+</div>
+
+    <div class="card card--result">
+      <div class="color-preview-wrapper">
+        <div id="color-box" class="color-box"></div>
+        <div>
+          <div class="color-info-title" data-i18n="colorPreviewTitle">Vista prèvia del color</div>
+          <div class="badge" data-i18n="badgeRgb">RGB</div>
+          <div id="color-text" class="color-info-detail"></div>
+        </div>
+      </div>
+
+      <div id="result" data-has-result="0"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const RECIPES_CSV = "recipes_with_rgb_final.csv";
+  const BASES_CSV   = "bases_clean.csv";
+  const TINTS_CSV   = "tints_clean.csv";
+
+  let recipes = [];
+  let bases = [];
+  let tintsMap = new Map();
+  let currentLang = "ca";
+
+  const translations = {
+    ca: {
+      headerTitle: "Receptes de color",
+      headerSubtitle: "Consulta interna · Euroquímica Protective & Building Coatings",
+      languageLabel: "Idioma / Language",
+      cardLabel: "Carta",
+      cardHint: "Tria la carta de color (p. ex. RAL).",
+      colorLabel: "Color",
+      colorHint: "Només es mostren els colors disponibles per a la carta seleccionada.",
+      baseLabel: "Base",
+      baseHint: "Selecciona la base: es calcula Base (A), Component B (si n’hi ha) i els colorants.",
+      searchBtn: "Buscar recepta",
+      clearBtn: "Netejar",
+      pill1: "Recepta base: 1 kg (850 g base + 150 g colorant)",
+      pill2: "Escalat automàtic segons la base",
+      pill3: "Resultats en grams",
+      colorPreviewTitle: "Vista prèvia del color",
+      badgeRgb: "RGB",
+      colorNoSelection: "Sense color seleccionat.",
+      initialResult: "Cap recepta seleccionada. Tria carta, color i base, i després clica «Buscar recepta».",
+      needAllFields: "Cal triar carta, color i base.",
+      noRecipe: "No s'ha trobat cap recepta per a aquest color.",
+      statusLoading: "Carregant dades...",
+      statusLoaded: "Dades carregades: {n} receptes · {b} bases · {t} tints.",
+      statusError: "Error carregant dades. Revisa que els CSV estiguin al mateix directori.",
+      tableType: "Tipus",
+      tableComponent: "Component",
+      tableQty: "Quantitat (g)",
+      typeBaseA: "Base (A)",
+      typeCompB: "Component B",
+      typeColorant: "Colorant",
+      noRgbData: "{card} {code} · sense dades RGB.",
+      resultSummary: "Carta: {card} · Color: {name} · Base: {base} · Pes total: {grams} g"
+    },
+    es: {
+      headerTitle: "Recetas de color",
+      headerSubtitle: "Consulta interna · Euroquímica Protective & Building Coatings",
+      languageLabel: "Idioma / Language",
+      cardLabel: "Carta",
+      cardHint: "Elige la carta de color (p. ej. RAL).",
+      colorLabel: "Color",
+      colorHint: "Solo se muestran los colores disponibles para la carta seleccionada.",
+      baseLabel: "Base",
+      baseHint: "Selecciona la base: se calcula Base (A), Componente B (si aplica) y los colorantes.",
+      searchBtn: "Buscar receta",
+      clearBtn: "Limpiar",
+      pill1: "Receta base: 1 kg (850 g base + 150 g colorante)",
+      pill2: "Escalado automático según la base",
+      pill3: "Resultados en gramos",
+      colorPreviewTitle: "Vista previa del color",
+      badgeRgb: "RGB",
+      colorNoSelection: "Sin color seleccionado.",
+      initialResult: "Ninguna receta seleccionada. Elige carta, color y base, y luego pulsa «Buscar receta».",
+      needAllFields: "Hay que elegir carta, color y base.",
+      noRecipe: "No se ha encontrado receta para este color.",
+      statusLoading: "Cargando datos...",
+      statusLoaded: "Datos cargados: {n} recetas · {b} bases · {t} tintes.",
+      statusError: "Error cargando datos. Revisa que los CSV estén en la misma carpeta.",
+      tableType: "Tipo",
+      tableComponent: "Componente",
+      tableQty: "Cantidad (g)",
+      typeBaseA: "Base (A)",
+      typeCompB: "Componente B",
+      typeColorant: "Colorante",
+      noRgbData: "{card} {code} · sin datos RGB.",
+      resultSummary: "Carta: {card} · Color: {name} · Base: {base} · Peso total: {grams} g"
+    },
+    fr: {
+      headerTitle: "Recettes de couleur",
+      headerSubtitle: "Consultation interne · Euroquímica Protective & Building Coatings",
+      languageLabel: "Idioma / Language",
+      cardLabel: "Nuancier",
+      cardHint: "Choisissez le nuancier (ex. RAL).",
+      colorLabel: "Couleur",
+      colorHint: "Seules les couleurs disponibles pour le nuancier choisi sont affichées.",
+      baseLabel: "Base",
+      baseHint: "Choisissez la base : calcul de la Base (A), du Composant B (si applicable) et des colorants.",
+      searchBtn: "Chercher",
+      clearBtn: "Effacer",
+      pill1: "Recette de base : 1 kg (850 g base + 150 g colorant)",
+      pill2: "Mise à l’échelle automatique selon la base",
+      pill3: "Résultats en grammes",
+      colorPreviewTitle: "Aperçu de la couleur",
+      badgeRgb: "RGB",
+      colorNoSelection: "Aucune couleur sélectionnée.",
+      initialResult: "Aucune recette sélectionnée. Choisissez nuancier, couleur et base puis cliquez « Chercher ».",
+      needAllFields: "Il faut choisir nuancier, couleur et base.",
+      noRecipe: "Aucune recette trouvée pour cette couleur.",
+      statusLoading: "Chargement des données...",
+      statusLoaded: "Données chargées : {n} recettes · {b} bases · {t} colorants.",
+      statusError: "Erreur de chargement. Vérifiez que les CSV sont dans le même dossier.",
+      tableType: "Type",
+      tableComponent: "Composant",
+      tableQty: "Quantité (g)",
+      typeBaseA: "Base (A)",
+      typeCompB: "Composant B",
+      typeColorant: "Colorant",
+      noRgbData: "{card} {code} · pas de données RGB.",
+      resultSummary: "Nuancier : {card} · Couleur : {name} · Base : {base} · Poids total : {grams} g"
+    },
+    en: {
+      headerTitle: "Color recipes",
+      headerSubtitle: "Internal lookup · Euroquímica Protective & Building Coatings",
+      languageLabel: "Idioma / Language",
+      cardLabel: "Color chart",
+      cardHint: "Pick the color chart (e.g., RAL).",
+      colorLabel: "Color",
+      colorHint: "Only colors available for the selected chart are shown.",
+      baseLabel: "Base",
+      baseHint: "Select the base: Base (A), Component B (if any) and colorants are calculated.",
+      searchBtn: "Find recipe",
+      clearBtn: "Clear",
+      pill1: "Base recipe: 1 kg (850 g base + 150 g colorant)",
+      pill2: "Auto scaling by base",
+      pill3: "Results in grams",
+      colorPreviewTitle: "Color preview",
+      badgeRgb: "RGB",
+      colorNoSelection: "No color selected.",
+      initialResult: "No recipe selected. Choose chart, color and base, then click “Find recipe”.",
+      needAllFields: "Please choose chart, color and base.",
+      noRecipe: "No recipe found for this color.",
+      statusLoading: "Loading data...",
+      statusLoaded: "Loaded: {n} recipes · {b} bases · {t} colorants.",
+      statusError: "Error loading data. Make sure CSV files are in the same folder.",
+      tableType: "Type",
+      tableComponent: "Component",
+      tableQty: "Quantity (g)",
+      typeBaseA: "Base (A)",
+      typeCompB: "Component B",
+      typeColorant: "Colorant",
+      noRgbData: "{card} {code} · no RGB data.",
+      resultSummary: "Chart: {card} · Color: {name} · Base: {base} · Total weight: {grams} g"
+    }
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function t(key, vars={}) {
+    const dict = translations[currentLang] || translations.ca;
+    let s = dict[key] || translations.ca[key] || key;
+    Object.keys(vars).forEach(k => s = s.replaceAll(`{${k}}`, vars[k]));
+    return s;
+  }
+
+  function applyTranslations() {
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    rebuildSelectPlaceholders();
+    if ($("result").getAttribute("data-has-result") === "0") {
+      $("result").innerHTML = `<div class="muted">${t("initialResult")}</div>`;
+    }
+    refreshColorPreview();
+  }
+
+  function rebuildSelectPlaceholders() {
+    const cSel = $("card-select");
+    if (cSel && cSel.options.length) cSel.options[0].textContent = `— ${t("cardLabel")} —`;
+    const colSel = $("color-select");
+    if (colSel && colSel.options.length) colSel.options[0].textContent = `— ${t("colorLabel")} —`;
+    const bSel = $("base-select");
+    if (bSel && bSel.options.length) bSel.options[0].textContent = `— ${t("baseLabel")} —`;
+  }
+
+  function parseCSV(text) {
+    const lines = text.trim().split(/\r?\n/);
+    const headers = lines[0].split(",");
+    return lines.slice(1).map(line => {
+      const cols = line.split(",");
+      const obj = {};
+      headers.forEach((h, i) => obj[h] = (cols[i] ?? "").replace(/^"|"$/g, ""));
+      return obj;
+    });
+  }
+
+  function normalize(s) {
+    return (s ?? "")
+      .toString()
+      .trim()
+      .replace(/\s+/g, " ")
+      .replaceAll("–","-")
+      .replaceAll("−","-")
+      .toUpperCase();
+  }
+
+  function setStatus(msg) { $("status").textContent = msg || ""; }
+
+  function populateCardSelect() {
+    const cardSel = $("card-select");
+    const cards = Array.from(new Set(recipes.map(r => r.carta))).sort((a,b)=>a.localeCompare(b));
+    cardSel.innerHTML = `<option value="">— ${t("cardLabel")} —</option>` +
+      cards.map(c => `<option value="${encodeURIComponent(c)}">${c}</option>`).join("");
+  }
+
+  function populateBaseSelect() {
+    const baseSel = $("base-select");
+    const baseNames = bases.map(b => b.base);
+    baseSel.innerHTML = `<option value="">— ${t("baseLabel")} —</option>` +
+      baseNames.map(b => `<option value="${encodeURIComponent(b)}">${b}</option>`).join("");
+  }
+
+  function populateColorSelectForCard(card) {
+    const colSel = $("color-select");
+    if (!card) {
+      colSel.innerHTML = `<option value="">— ${t("colorLabel")} —</option>`;
+      return;
+    }
+    const rows = recipes.filter(r => normalize(r.carta) === normalize(card));
+    const uniques = new Map();
+    rows.forEach(r => { if (!uniques.has(r.nom_color)) uniques.set(r.nom_color, r); });
+    const list = Array.from(uniques.keys()).sort((a,b)=>a.localeCompare(b));
+    colSel.innerHTML = `<option value="">— ${t("colorLabel")} —</option>` +
+      list.map(nc => `<option value="${encodeURIComponent(nc)}">${nc}</option>`).join("");
+  }
+
+  function getSelectedCard() {
+    const v = $("card-select").value;
+    return v ? decodeURIComponent(v) : "";
+  }
+  function getSelectedColorNom() {
+    const v = $("color-select").value;
+    return v ? decodeURIComponent(v) : "";
+  }
+  function getSelectedBase() {
+    const v = $("base-select").value;
+    return v ? decodeURIComponent(v) : "";
+  }
+
+  function refreshColorPreview() {
+    const card = getSelectedCard();
+    const nom = getSelectedColorNom();
+    const row = recipes.find(r => normalize(r.carta)===normalize(card) && r.nom_color===nom);
+    const box = $("color-box");
+    const text = $("color-text");
+
+    if (!card || !row) {
+      box.style.background = "#ffffff";
+      text.textContent = t("colorNoSelection");
+      return;
+    }
+
+    const rr = row.r, gg = row.g, bb = row.b;
+    if (!Number.isFinite(rr) || !Number.isFinite(gg) || !Number.isFinite(bb)) {
+      box.style.background = "#ffffff";
+      text.textContent = t("noRgbData", {card: row.carta, code: row.color});
+      return;
+    }
+
+    const r = Math.round(rr), g = Math.round(gg), b = Math.round(bb);
+    box.style.background = `rgb(${r}, ${g}, ${b})`;
+    text.textContent = `${row.carta} ${row.color} · (${r}, ${g}, ${b})`;
+  }
+
+  function renderResult(recipeRow, baseRow) {
+    const result = $("result");
+
+    const tintTotal = Number(baseRow.tint_total_g || 0);
+    const compA = Number(baseRow.comp_a_g || 0);
+    const compBname = baseRow.comp_b_name || "";
+    const compBg = Number(baseRow.comp_b_g || 0);
+    const colorantOnly = Number(baseRow.colorant_only || 0) === 1;
+
+    const recipeTotal = Number(recipeRow.recipe_total || 0) || 0;
+    const scale = recipeTotal > 0 ? (tintTotal / recipeTotal) : 0;
+
+    let html = `
+      <div class="result-header">
+        <h2></h2>
+        <p class="result-sub muted"></p>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>${t("tableType")}</th>
+            <th>${t("tableComponent")}</th>
+            <th style="text-align:right;">${t("tableQty")}</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    let totalGrams = 0;
+
+    // Base (A) - 0 decimals
+    if (!colorantOnly) {
+      html += `
+        <tr>
+          <td>${t("typeBaseA")}</td>
+          <td>${baseRow.base}</td>
+          <td class="qty-cell">${Math.round(compA)}</td>
+        </tr>
+      `;
+      totalGrams += compA;
+    }
+
+    // Component B - 0 decimals
+    if (!colorantOnly && compBg > 0 && compBname) {
+      html += `
+        <tr>
+          <td>${t("typeCompB")}</td>
+          <td>${compBname}</td>
+          <td class="qty-cell">${Math.round(compBg)}</td>
+        </tr>
+      `;
+      totalGrams += compBg;
+    }
+
+    // Colorants (scaled) - 2 decimals
+    const pairs = (recipeRow.recipe || "").split("|").filter(Boolean).map(p => {
+      const [code, qty] = p.split(":");
+      return { code, qty: Number(qty || 0) };
+    });
+
+    pairs.forEach(p => {
+      const scaled = p.qty * scale;
+      const name = tintsMap.get(p.code) || p.code;
+      html += `
+        <tr>
+          <td>${t("typeColorant")}</td>
+          <td>${name}</td>
+          <td class="qty-cell">${scaled.toFixed(2)}</td>
+        </tr>
+      `;
+    });
+
+    totalGrams += tintTotal;
+
+    html += `
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2" style="text-align:right;font-weight:700;">Total</td>
+            <td class="qty-cell" style="font-weight:700;">${Math.round(totalGrams)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    `;
+
+    const summary = t("resultSummary", {
+      card: recipeRow.carta,
+      name: recipeRow.nom_color,
+      base: baseRow.base,
+      grams: Math.round(totalGrams)
+    });
+
+    html = html.replace("<h2></h2>", `<h2>${summary}</h2>`);
+    result.innerHTML = html;
+    result.setAttribute("data-has-result", "1");
+  }
+
+  function clearAll() {
+    $("card-select").value = "";
+    $("color-select").innerHTML = `<option value="">— ${t("colorLabel")} —</option>`;
+    $("base-select").value = "";
+    $("result").setAttribute("data-has-result", "0");
+    $("result").innerHTML = `<div class="muted">${t("initialResult")}</div>`;
+    refreshColorPreview();
+  }
+
+  
+  function clearResults() {
+    $("result").setAttribute("data-has-result", "0");
+    $("result").innerHTML = `<div class="muted">${t("initialResult")}</div>`;
+    refreshColorPreview();
+    setStatus("");
+  }
+async function loadAll() {
+    try {
+      setStatus(t("statusLoading"));
+
+      const [rText, bText, tText] = await Promise.all([
+        fetch(RECIPES_CSV).then(r => r.text()),
+        fetch(BASES_CSV).then(r => r.text()),
+        fetch(TINTS_CSV).then(r => r.text())
+      ]);
+
+      recipes = parseCSV(rText).map(r => ({
+        carta: r.carta,
+        color: r.color,
+        nom_color: r.nom_color,
+        recipe: r.recipe,
+        recipe_total: r.recipe_total,
+        r: Number(r.r),
+        g: Number(r.g),
+        b: Number(r.b),
+        hex: r.hex || ""
+      }));
+
+      bases = parseCSV(bText).map(b => ({
+        base: b.base,
+        tint_total_g: Number(b.tint_total_g || 0),
+        comp_a_g: Number(b.comp_a_g || 0),
+        comp_b_name: b.comp_b_name || "",
+        comp_b_g: Number(b.comp_b_g || 0),
+        colorant_only: Number(b.colorant_only || 0)
+      }));
+
+      const tArr = parseCSV(tText);
+      tintsMap = new Map(tArr.map(x => [x.code, x.name]));
+
+      populateCardSelect();
+      populateBaseSelect();
+
+      $("result").innerHTML = `<div class="muted">${t("initialResult")}</div>`;
+      $("result").setAttribute("data-has-result", "0");
+
+      setStatus(t("statusLoaded", {n: recipes.length, b: bases.length, t: tintsMap.size}));
+    } catch (e) {
+      console.error(e);
+      setStatus(t("statusError"));
+    }
+  }
+
+  // Events
+  $("lang-select").addEventListener("change", (e) => {
+    currentLang = e.target.value || "ca";
+    applyTranslations();
+  });
+
+  $("card-select").addEventListener("change", () => {
+    clearResults();
+    const card = getSelectedCard();
+    populateColorSelectForCard(card);
+    refreshColorPreview();
+  });
+
+$("color-select").addEventListener("change", () => {
+    clearResults();
+  });
+
+$("base-select").addEventListener("change", () => {
+    clearResults();
+  });
+
+$("search-btn").addEventListener("click", () => {
+    const card = getSelectedCard();
+    const nom = getSelectedColorNom();
+    const baseName = getSelectedBase();
+
+    if (!card || !nom || !baseName) {
+      $("result").innerHTML = `<div class="muted">${t("needAllFields")}</div>`;
+      $("result").setAttribute("data-has-result", "0");
+      return;
+    }
+
+    const recipeRow = recipes.find(r => normalize(r.carta)===normalize(card) && r.nom_color===nom);
+    const baseRow = bases.find(b => normalize(b.base)===normalize(baseName));
+
+    if (!recipeRow || !baseRow) {
+      $("result").innerHTML = `<div class="muted">${t("noRecipe")}</div>`;
+      $("result").setAttribute("data-has-result", "0");
+      return;
+    }
+
+    renderResult(recipeRow, baseRow);
+  });
+loadAll();
+  applyTranslations();
+</script>
+</body>
+</html>
